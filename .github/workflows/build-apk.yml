@@ -1,0 +1,29 @@
+name: Build Veylir APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Unzip project
+        run: unzip -o Veylir-Android-App-Fixed.zip -d veylir-src
+      - uses: actions/setup-java@v6
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+      - uses: android-actions/setup-android@v4
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '8.7'
+      - name: Build Debug APK
+        working-directory: veylir-src
+        run: gradle assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v7
+        with:
+          path: veylir-src/app/build/outputs/apk/debug/app-debug.apk
+          archive: false
